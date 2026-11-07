@@ -42,6 +42,8 @@ pip install -e .
 
 Run `python -m unittest discover -s tests` to confirm the install. These tests don't need the Reddit data.
 
+If `pip` says it can't find `pandas==3.1.1`, your Python is older than 3.11. Check with `python --version`.
+
 ### 3. Get the data
 
 The Reddit data is about 900 MB and is not in Git. Download it with a torrent client such as [qBittorrent](https://www.qbittorrent.org/download):
