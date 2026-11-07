@@ -2,6 +2,7 @@
 
     python -m communitypulse.pipeline                 # everything
     python -m communitypulse.pipeline --skip-ingest   # reuse data/interim
+    python -m communitypulse.pipeline --check         # compare local tables with the report
 
 The report contains no timestamps, so two identical runs produce an identical file. That
 is what the final reproducibility run checks.
@@ -112,6 +113,21 @@ def build_outputs(config: PipelineConfig) -> dict:
     }
 
 
+def check_tables(config: PipelineConfig) -> list[str]:
+    """Compare the local tables with the committed report and return any problems found."""
+    report = json.loads(config.report_path.read_text(encoding="utf-8"))
+    problems = []
+    for name, expected in report["tables"].items():
+        path = config.processed_dir / f"{name}.parquet"
+        if not path.exists():
+            problems.append(f"{name}: missing, expected at {path}")
+            continue
+        table = pd.read_parquet(path)
+        if len(table) != expected["rows"] or content_hash(table) != expected["content_sha256"]:
+            problems.append(f"{name}: differs from {config.report_path.name}")
+    return problems
+
+
 def run_pipeline(config: PipelineConfig, skip_ingest: bool = False) -> dict:
     verify_raw_files(config)
     report = {
@@ -139,8 +155,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the CommunityPulse data pipeline.")
     parser.add_argument("--config", type=Path, default=Path("configs/pipeline.toml"))
     parser.add_argument("--skip-ingest", action="store_true", help="reuse the Parquet files in data/interim")
+    parser.add_argument("--check", action="store_true", help="compare local tables with the report and stop")
     args = parser.parse_args(argv)
     config = load_config(args.config)
+    if args.check:
+        problems = check_tables(config)
+        for problem in problems:
+            print(problem)
+        print("Tables do not match the team's report." if problems else "Tables match the team's report.")
+        return 1 if problems else 0
     report = run_pipeline(config, skip_ingest=args.skip_ingest)
     for name, table in report["tables"].items():
         print(f"{name}: {table['rows']:,} rows")

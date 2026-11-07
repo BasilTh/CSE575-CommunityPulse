@@ -2,7 +2,7 @@
 
 These are the tables Part 1 hands to Parts 2–5. If you need a column changed or added, ask the Part 1 owner so everyone stays on the same data.
 
-All files are in `data/processed/` unless noted, and are not in Git. Timestamps are integer seconds since the epoch, UTC.
+All files are in `data/processed/` unless noted, and are not in Git. Get them from the shared data zip, as the README explains. Timestamps are integer seconds since the epoch, UTC.
 
 ## Rules that protect the results
 
@@ -84,8 +84,8 @@ Months do not line up with quarterly windows exactly, so use `comments` and `pos
 | File | Use |
 |---|---|
 | `posts.parquet` | **Every** post in the window, including those by deleted authors (238,644 rows). Part 4 may want this, because a question still counts as a question after its author is deleted |
-| `comments.parquet` | Every comment in the window (1,674,889 rows) |
 | `author_first_seen.parquet` | `author`, `first_seen_utc`: earliest activity across all history back to 2009. Use it to separate new from long-standing contributors |
+| `comments.parquet` | Every comment in the window (1,674,889 rows). Not in the release zip, because it only exists after a rebuild from the raw data |
 
 ## Things to know by part
 

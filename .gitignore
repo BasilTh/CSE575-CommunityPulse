@@ -3,6 +3,7 @@ data/
 *.jsonl
 *.jsonl.gz
 *.zst
+*.zip
 *.parquet
 *.part
 

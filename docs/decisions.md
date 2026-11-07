@@ -4,7 +4,7 @@ The choices the proposal left open, and the evidence behind them. All settings l
 
 ## Data source: per-subreddit Pushshift archive
 
-We use the top-40k subreddits torrent, which holds one file per subreddit through December 2023. The Arctic Shift API was tested first, but one month of comments had not finished after 18 minutes, with repeated timeouts. Monthly whole-Reddit dumps are 60–80 GB each.
+We use the top-40k subreddits torrent, which holds one file per subreddit through December 2023. The Arctic Shift API was tested first, but one month of comments had not finished after 18 minutes, with repeated timeouts. Monthly whole-Reddit dumps are 60–80 GB each. Teammates get the finished tables as a shared zip, so only rebuilds need the torrent.
 
 ## Subreddit: r/learnprogramming
 
@@ -53,4 +53,4 @@ Replies are linked first and deleted authors are removed afterwards. That preser
 - **June 2023 protests.** Comments dipped to 24,018 that month, from about 30–35 thousand. The snapshot whose inactivity window covers it shows 46.4% inactive, against 43.9% and 45.4% for its neighbours, so we kept it. Any effect looks small.
 - **One subreddit.** Someone who stops posting here may still be active elsewhere on Reddit. "Inactive" means inactive in this community.
 - **Moderation.** Removed text and deleted authors are not missing at random. Results describe the records that survived.
-- **Data license.** The torrent page lists no license. Part 5 should cite it in the third-party statement, and the raw data stays out of Git.
+- **Data license.** The torrent page lists no license. Part 5 should cite it in the third-party statement. The data stays out of Git because it holds Reddit usernames and comment text. It is shared privately with the course staff, and the repository holds only aggregates.
