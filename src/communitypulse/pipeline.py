@@ -24,6 +24,9 @@ from communitypulse.ingest import run_ingest
 from communitypulse.labels import build_labels, summarize_labels
 from communitypulse.link_replies import add_parent_authors, build_reply_edges, parent_status_counts
 
+# Files in data/interim that teammates also receive in the release zip.
+INTERIM_TABLES = ("posts", "author_first_seen")
+
 
 def file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -48,6 +51,10 @@ def verify_raw_files(config: PipelineConfig) -> None:
 def content_hash(frame: pd.DataFrame) -> str:
     """A hash of the table's values, independent of how Parquet laid out the file."""
     return hashlib.sha256(pd.util.hash_pandas_object(frame, index=False).to_numpy().tobytes()).hexdigest()
+
+
+def table_summary(frame: pd.DataFrame) -> dict:
+    return {"rows": len(frame), "content_sha256": content_hash(frame)}
 
 
 def contributor_funnel(flagged: pd.DataFrame) -> dict[str, int]:
@@ -107,25 +114,50 @@ def build_outputs(config: PipelineConfig) -> dict:
         "contributor_comment_parents": parent_counts,
         "distinct_contributors": int(pd.concat([comments["author"], posts["author"]]).nunique()),
         "labels": summarize_labels(labels),
-        "tables": {
-            name: {"rows": len(table), "content_sha256": content_hash(table)} for name, table in tables.items()
-        },
+        "tables": {name: table_summary(table) for name, table in tables.items()},
     }
 
 
-def check_tables(config: PipelineConfig) -> list[str]:
-    """Compare the local tables with the committed report and return any problems found."""
+def check_tables(config: PipelineConfig) -> list[dict]:
+    """Compare each local table with the committed report and return one result per table."""
     report = json.loads(config.report_path.read_text(encoding="utf-8"))
-    problems = []
-    for name, expected in report["tables"].items():
-        path = config.processed_dir / f"{name}.parquet"
-        if not path.exists():
-            problems.append(f"{name}: missing, expected at {path}")
-            continue
-        table = pd.read_parquet(path)
-        if len(table) != expected["rows"] or content_hash(table) != expected["content_sha256"]:
-            problems.append(f"{name}: differs from {config.report_path.name}")
-    return problems
+    results = []
+    for directory, tables in (
+        (config.processed_dir, report["tables"]),
+        (config.interim_dir, report["interim_tables"]),
+    ):
+        for name, expected in tables.items():
+            path = directory / f"{name}.parquet"
+            rows, status = None, "MISSING"
+            if path.exists():
+                table = pd.read_parquet(path)
+                rows = len(table)
+                status = "OK" if table_summary(table) == expected else "DIFFERENT"
+            results.append(
+                {
+                    "file": f"{directory.name}/{name}.parquet",
+                    "expected_rows": expected["rows"],
+                    "rows": rows,
+                    "status": status,
+                }
+            )
+    return results
+
+
+def format_check_results(results: list[dict]) -> str:
+    """Lay out check results as a table, ending with an overall verdict."""
+    width = max(len(result["file"]) for result in results)
+    lines = [f"{'File':<{width}}  {'Expected rows':>13}  {'Your rows':>9}  Result"]
+    for result in results:
+        rows = "-" if result["rows"] is None else f"{result['rows']:,}"
+        lines.append(f"{result['file']:<{width}}  {result['expected_rows']:>13,}  {rows:>9}  {result['status']}")
+    failed = sum(result["status"] != "OK" for result in results)
+    lines.append("")
+    if failed:
+        lines.append(f"{failed} of {len(results)} files do not match the team's report.")
+    else:
+        lines.append(f"All {len(results)} files match the team's report.")
+    return "\n".join(lines)
 
 
 def run_pipeline(config: PipelineConfig, skip_ingest: bool = False) -> dict:
@@ -144,6 +176,9 @@ def run_pipeline(config: PipelineConfig, skip_ingest: bool = False) -> dict:
     else:
         report["ingest"] = run_ingest(config)
     report.update(build_outputs(config))
+    report["interim_tables"] = {
+        name: table_summary(pd.read_parquet(config.interim_dir / f"{name}.parquet")) for name in INTERIM_TABLES
+    }
 
     config.report_path.parent.mkdir(parents=True, exist_ok=True)
     # A fixed newline keeps the report byte-identical on Windows, macOS and Linux.
@@ -159,11 +194,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     config = load_config(args.config)
     if args.check:
-        problems = check_tables(config)
-        for problem in problems:
-            print(problem)
-        print("Tables do not match the team's report." if problems else "Tables match the team's report.")
-        return 1 if problems else 0
+        results = check_tables(config)
+        print(format_check_results(results))
+        return 0 if all(result["status"] == "OK" for result in results) else 1
     report = run_pipeline(config, skip_ingest=args.skip_ingest)
     for name, table in report["tables"].items():
         print(f"{name}: {table['rows']:,} rows")

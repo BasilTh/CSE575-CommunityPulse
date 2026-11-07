@@ -17,8 +17,6 @@ from pathlib import Path
 from communitypulse.config import load_config
 from communitypulse.pipeline import check_tables
 
-EXTRA_FILES = ("posts.parquet", "author_first_seen.parquet")
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Package the shared tables for a GitHub Release.")
@@ -26,18 +24,13 @@ def main() -> int:
     version = parser.parse_args().version
 
     config = load_config(Path("configs/pipeline.toml"))
-    problems = check_tables(config)
+    results = check_tables(config)
+    problems = [f"{result['file']}: {result['status']}" for result in results if result["status"] != "OK"]
     if problems:
         print("Not packaging, because the tables do not match the report:", *problems, sep="\n  ")
         return 1
 
-    files = sorted(config.processed_dir.glob("*.parquet"))
-    files += [config.interim_dir / name for name in EXTRA_FILES]
-    missing = [str(path) for path in files if not path.exists()]
-    if missing:
-        print("Not packaging, because these files are missing:", *missing, sep="\n  ")
-        return 1
-
+    files = [config.root / "data" / result["file"] for result in results]
     out_path = config.root / "data" / "releases" / f"communitypulse_tables_{version}.zip"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_STORED) as archive:

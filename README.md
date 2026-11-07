@@ -54,9 +54,24 @@ The tables are too large for Git, so they're shared as a zip.
    python -m zipfile -e communitypulse_tables_v1.zip .
    python -m communitypulse.pipeline --check
    ```
-3. When you see `Tables match the team's report.`, you're ready and can delete the zip.
+3. Compare the printed table with the one below. When every line says `OK` and the last line says `All 7 files match the team's report.`, you're ready and can delete the zip.
 
 Use that unzip command rather than double-clicking the file, because file managers often add an extra folder, which puts the tables in the wrong place.
+
+| File in `data/` | Expected rows | What it's for |
+|---|---:|---|
+| `processed/comments.parquet` | 1,507,632 | Cleaned comments, each linked to who it replied to |
+| `processed/posts.parquet` | 188,805 | Cleaned posts |
+| `processed/reply_edges.parquet` | 1,347,672 | Who replied to whom, the graph for Part 3 |
+| `processed/user_activity_monthly.parquet` | 532,020 | Each contributor's activity by month |
+| `processed/contributor_labels.parquet` | 52,154 | Who went inactive, the target for Parts 2 and 3 |
+| `interim/posts.parquet` | 238,644 | Every post, including those by deleted authors, for Part 4 |
+| `interim/author_first_seen.parquet` | 492,357 | When each person first appeared, back to 2009 |
+
+`OK` means more than a matching row count: the check also compares a hash of every value, so a file with the right size but changed data still fails.
+
+- **`MISSING`:** run the unzip command again from the project folder.
+- **`DIFFERENT`:** download the zip again and repeat, or run `git pull` in case the report changed. If it persists, tell the Part 1 owner.
 
 ## Use the tables
 

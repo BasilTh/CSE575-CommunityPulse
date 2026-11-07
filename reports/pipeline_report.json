@@ -162,5 +162,15 @@
       "rows": 52154,
       "content_sha256": "2e1224f8da7cdebadf7e9a301bd28a5568681c2b37d64b69983adc20925afd94"
     }
+  },
+  "interim_tables": {
+    "posts": {
+      "rows": 238644,
+      "content_sha256": "2f841bc1b475d2bae720e2c411197af88896c1523cbceb1bf72641368959a93c"
+    },
+    "author_first_seen": {
+      "rows": 492357,
+      "content_sha256": "719c8570749ad725e3ebf2a5f340d973d8cbc1c98bea709fe385b02b3e7c5c61"
+    }
   }
 }

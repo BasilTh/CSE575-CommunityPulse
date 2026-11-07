@@ -11,7 +11,7 @@ import pandas as pd
 import zstandard
 
 from communitypulse.config import load_config, to_timestamp
-from communitypulse.pipeline import check_tables, run_pipeline
+from communitypulse.pipeline import check_tables, format_check_results, run_pipeline
 
 JAN_2021 = to_timestamp(date(2021, 1, 15))
 MAY_2021 = to_timestamp(date(2021, 5, 15))
@@ -140,18 +140,30 @@ test_start = 2023-01-01
     def test_check_accepts_saved_tables_and_rejects_changed_or_missing_ones(self):
         config = load_config(self.config_path)
         run_pipeline(config)
-        self.assertEqual(check_tables(config), [])
 
+        def statuses():
+            return {result["file"]: result["status"] for result in check_tables(config)}
+
+        self.assertEqual(len(statuses()), 7)
+        self.assertEqual(set(statuses().values()), {"OK"})
+        self.assertIn("All 7 files match", format_check_results(check_tables(config)))
+
+        # Same row count, different values: only the hash can catch this.
         labels_path = self.root / "processed" / "contributor_labels.parquet"
         labels = pd.read_parquet(labels_path)
         labels["is_inactive"] = ~labels["is_inactive"]
         labels.to_parquet(labels_path, index=False)
-        self.assertEqual(check_tables(config), ["contributor_labels: differs from report.json"])
+        self.assertEqual(statuses()["processed/contributor_labels.parquet"], "DIFFERENT")
 
         labels_path.unlink()
-        problems = check_tables(config)
-        self.assertEqual(len(problems), 1)
-        self.assertIn("contributor_labels: missing", problems[0])
+        (self.root / "interim" / "author_first_seen.parquet").unlink()
+        self.assertEqual(statuses()["processed/contributor_labels.parquet"], "MISSING")
+        self.assertEqual(statuses()["interim/author_first_seen.parquet"], "MISSING")
+        self.assertEqual(statuses()["processed/posts.parquet"], "OK")
+
+        printed = format_check_results(check_tables(config))
+        self.assertIn("2 of 7 files do not match", printed)
+        self.assertRegex(printed, r"processed/contributor_labels\.parquet\s+\d+\s+-\s+MISSING")
 
     def test_changed_input_is_rejected(self):
         with open(self.root / "raw" / "posts.zst", "ab") as stream:
