@@ -1,0 +1,49 @@
+# Every setting the data pipeline uses. Reasons are in docs/decisions.md.
+
+[data]
+subreddit = "learnprogramming"
+start = 2020-01-01
+end = 2024-01-01  # exclusive
+raw_comments = "data/raw/learnprogramming_comments.zst"
+raw_posts = "data/raw/learnprogramming_submissions.zst"
+comments_sha256 = "9027e0a89d842e2eb8969df0bd64ab088233fac324bb3f976030cf5c63216bcb"
+posts_sha256 = "0ee4a10ac3179d32ed8f5bf1d93f9756a27ad48fb7887a413414f10b96534a25"
+interim_dir = "data/interim"
+processed_dir = "data/processed"
+report_path = "reports/pipeline_report.json"
+
+# Each account was reviewed by reading its comments. A bot-like name is not enough:
+# some accounts with bot-like names, for example, write ordinary human replies.
+[bots]
+accounts = [
+    "AmazonPriceBot",
+    "AutoModerator",
+    "backtickbot",
+    "cookie_b0t",
+    "eazeaze",
+    "HIPPAbot",
+    "Mentioned_Videos",
+    "NoGoogleAMPBot",
+    "of_patrol_bot",
+    "Paid-Not-Payed-Bot",
+    "SFF_Robot",
+    "SokkaHaikuBot",
+    "SoulsLikeBot",
+    "Spam_Detector_Bot",
+    "SpellCheck_Privilege",
+    "TheGratitudeBot",
+    "VettedBot",
+    "WikiSummarizerBot",
+    "XKCD-pro-bot",
+]
+
+[labels]
+observation_days = 90
+horizon_days = 90
+min_observation_replies = 5
+first_snapshot = 2020-04-01
+last_snapshot = 2023-10-01
+
+[splits]
+validation_start = 2022-07-01
+test_start = 2023-04-01

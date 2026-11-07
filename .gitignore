@@ -1,0 +1,28 @@
+# Reddit data is never committed. See docs/DATA_CONTRACT.md for how to get it.
+data/
+*.jsonl
+*.jsonl.gz
+*.zst
+*.parquet
+*.part
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Trained models and local outputs
+models/
+outputs/
+.streamlit/secrets.toml
+
+# Secrets and editors
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
