@@ -82,6 +82,17 @@ labels = pd.read_parquet("data/processed/contributor_labels.parquet")
 comments = pd.read_parquet("data/processed/comments.parquet")
 ```
 
+## Part 2 baseline
+
+Build the individual activity features, then train the baseline and run the ablations and error analysis:
+
+```
+python scripts/build_features.py
+python scripts/train_baseline.py
+```
+
+The first writes `data/features/individual_features.parquet`, one row per row of `contributor_labels.parquet`. The second writes [reports/part2_baseline.md](reports/part2_baseline.md). It uses train and validation only; add `--test` to score the test split once, at the end. Part 3 can compare against the same numbers with `communitypulse.evaluation`.
+
 ## Working together
 
 1. Run `git pull` on `main`, then create a branch named for your part: `git switch -c part-2-baseline`.
