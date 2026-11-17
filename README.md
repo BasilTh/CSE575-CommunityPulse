@@ -93,6 +93,29 @@ python scripts/train_baseline.py
 
 The first writes `data/features/individual_features.parquet`, one row per row of `contributor_labels.parquet`. The second writes [reports/part2_baseline.md](reports/part2_baseline.md). It uses train and validation only; add `--test` to score the test split once, at the end. Part 3 can compare against the same numbers with `communitypulse.evaluation`.
 
+## Part 3 reply network
+
+Part 3 adds `networkx`, so run `pip install -e .` again after pulling. Then build the interaction and
+network features and train the combined model against the Part 2 baseline:
+
+```
+python scripts/build_network_features.py
+python scripts/train_combined.py
+```
+
+The first writes `data/features/network_features.parquet`, one row per row of
+`contributor_labels.parquet`, and takes about 15 seconds. The second writes
+[reports/part3_combined.md](reports/part3_combined.md), which compares individual features, network
+features and both together using the same models and the same `communitypulse.evaluation` code as
+Part 2. It uses train and validation only; add `--test` to score the test split once, at the end.
+
+**What it found:** the network features carry real signal on their own, at PR-AUC 0.702 against 0.445
+for predicting everyone inactive, but they add nothing on top of individual activity: combined 0.783
+against 0.783, a gain of +0.0002 with a 95% interval of −0.0011 to +0.0013. **The project's central
+assumption is not supported on this subreddit and window.** The report shows why: graph position is
+largely a restatement of how much someone commented. Part 5 should report this as the answer to the
+research question rather than as a missing result.
+
 ## Working together
 
 1. Run `git pull` on `main`, then create a branch named for your part: `git switch -c part-2-baseline`.
