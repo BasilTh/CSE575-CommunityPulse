@@ -1,0 +1,242 @@
+# Topic settings for Part 4. Reasons are in docs/part4_plan.md and reports/part4_topics.md.
+#
+# Each topic's patterns are joined with "|" and counted in the title (plus flair text) and the body.
+# `patterns` are case-insensitive. `case_sensitive` holds the few patterns for the ambiguous
+# single-letter languages C, R and Go. Topics are listed in precedence order: a tie in score goes
+# to the topic listed first. A post that matches nothing is `other`.
+#
+# `examples` are titles that must classify to that topic. tests/test_topics.py checks them.
+#
+# The patterns were tuned on a separate dev sample (build_topics.py --dev, seed 1) and then
+# frozen before any human labelling. The changes from that pass are listed under [dev_pass].
+
+[classify]
+title_weight = 2
+body_match_cap = 5
+non_question_types = ["resource", "tutorial"]
+
+# Normalized flair (stripped, casefolded, whitespace collapsed) -> post_type.
+# Any other non-null flair becomes "other_flair"; a missing flair becomes "none".
+[flair_types]
+"question" = "question"
+"help" = "question"
+"need help" = "question"
+"help needed" = "question"
+"advice" = "advice"
+"career advice" = "advice"
+"guidance" = "advice"
+"need advice" = "advice"
+"suggestion" = "advice"
+"debugging" = "debugging"
+"code review" = "code_review"
+"topic" = "topic"
+"resource" = "resource"
+"tutorial" = "tutorial"
+"solved" = "solved"
+"discussion" = "discussion"
+
+[validation]
+per_topic = 25
+seed = 575
+dev_seed = 1
+excerpt_chars = 500
+
+[reliance]
+top_k = 10
+null_draws = 200
+null_quantile = 0.95
+min_quarter_answers = 30
+# Planned 0.5 flagged 9 of 12 topics, web at only +0.010 over the null. After seeing that,
+# the team required every eligible quarter to be flagged. The report states this change.
+min_flagged_share = 1.0
+planned_min_flagged_share = 0.5
+
+[dev_pass]
+patterns_frozen = true
+changes = [
+    "dsa: 'stack' no longer counts after full, full-, tech, technology, MERN, MEAN, MEVN, LAMP, PERN or web. The dev sample had 'MERN stack' and 'full-stack' posts scored as dsa; in the corpus 'full stack' alone accounts for about 5,000 of 11,000 'stack' mentions.",
+    "mobile_game: 'game' no longer counts in 'fair game' or 'game changer' (about 210 'fair game' mentions in the corpus).",
+    "mobile_game: 'mobile' no longer counts when followed by friendly, view, version, first, layout, responsive, screen or browser. A responsive navbar (web) question in the dev sample prompted this; in the corpus these phrases follow 'mobile' about 130 times. That navbar post still scores as mobile_game, because it says 'desktop and mobile'.",
+    "career_learning: 'bootcamp' also matches 'boot camp' (about 1,250 posts write it with a space). This adds a missed spelling rather than fixing a false positive.",
+]
+
+[[topics]]
+name = "data_ml"
+label = "Data science and ML"
+patterns = [
+    '\bmachine learning\b', '\bml\b', '\bdeep learning\b', '\bneural net\w*', '\bdata scien\w*',
+    '\bdata analy\w*', '\btensorflow\b', '\bpytorch\b', '\bkeras\b', '\bscikit', '\bsklearn\b',
+    '\bpandas\b', '\bnumpy\b', '\bmatplotlib\b', '\bdataframes?\b', '\bjupyter\b', '\bai\b',
+    '\bartificial intelligence\b', '\bchatgpt\b', '\bllms?\b', '\bnlp\b', '\bcomputer vision\b',
+    '\bopencv\b', '\bstatistic\w*', '\bmatlab\b', '\brstudio\b', '\bggplot2?\b', '\bkaggle\b',
+]
+case_sensitive = [
+    '''(?<=[a-z,] )R\b(?![-'.)/&])''',
+]
+examples = [
+    "How do I merge two pandas dataframes?",
+    "Linear regression in R gives NA coefficients",
+    "Getting started with machine learning",
+]
+
+[[topics]]
+name = "databases"
+label = "Databases and SQL"
+patterns = [
+    '\bsql\b', '\bmysql\b', '\bpostgres\w*', '\bsqlite\d?\b', '\bmongo(?:db)?\b', '\bdatabases?\b',
+    '\bdb\b', '\bnosql\b', '\bfirebase\b', '\bsupabase\b', '\bt-?sql\b', '\bstored procedures?\b',
+    '\bredis\b',
+]
+case_sensitive = []
+examples = [
+    "SQL query with a join returns duplicate rows",
+    "How should I design my database schema?",
+]
+
+[[topics]]
+name = "mobile_game"
+label = "Mobile and game development"
+patterns = [
+    '\bandroid\b', '\bios\b', '\bswift(?:ui)?\b', '\bxcode\b', '\bflutter\b', '\bdart\b',
+    '\breact native\b',
+    '''\bmobile\b(?![- ](?:friendly|view|version|first|layout|responsive|screens?|browsers?)\b)''', '\bapps? store\b', '\bgame ?dev\w*', '\bgame(?<!fair game)s?\b(?! ?changers?\b)', '\bunity\b',
+    '\bunreal\b', '\bgodot\b', '\bpygame\b', '\bgame engine\b',
+]
+case_sensitive = []
+examples = [
+    "My Unity character falls through the floor",
+    "Android app crashes on startup",
+    "Making my first game",
+]
+
+[[topics]]
+name = "web"
+label = "Web development"
+patterns = [
+    '\bjavascript\b', '\bjs\b', '\btypescript\b', '\bts\b', '\bhtml5?\b', '\bcss3?\b',
+    '\breact(?:js|\.js)?\b', '\bnode(?:js|\.js)?\b', '\bangular\w*\b', '\bvue(?:js|\.js)?\b',
+    '\bsvelte\b', '\bfront[- ]?end\b', '\bback[- ]?end\b', '\bfull[- ]?stack\b',
+    '\bweb ?(?:dev\w*|sites?|apps?|pages?|design|server|scraping)\b', '\bwebsites?\b', '\bphp\b',
+    '\blaravel\b', '\bwordpress\b', '\bjquery\b', '\bexpress(?:js)?\b', '\bnext\.?js\b', '\bdom\b',
+    '\btailwind\b', '\bbootstrap\b', '\bdjango\b', '\bflask\b', '\bfastapi\b', '\bruby\b',
+    '\brails\b', '\brest(?:ful)? api\w*', '\bapis?\b', '\bhttps?\b(?!:)', '\bbrowsers?\b',
+    '\bajax\b', '\bjson\b',
+]
+case_sensitive = []
+examples = [
+    "JavaScript closures explained",
+    "How do I center a div with CSS?",
+    "Django or Flask for my first web app?",
+]
+
+[[topics]]
+name = "python"
+label = "Python"
+patterns = [
+    '\bpython\d?\b', '\bpip\b', '\bpycharm\b', '\btkinter\b', '\bpy\b', '\.py\b', '\banaconda\b',
+    '\bconda\b', '\bvenv\b',
+]
+case_sensitive = []
+examples = [
+    "Python list comprehension with two loops",
+    "pip install fails with a permission error",
+]
+
+[[topics]]
+name = "java_jvm"
+label = "Java and the JVM"
+patterns = [
+    '\bjava\b(?!\s*script)', '\bspring(?: ?boot)?\b', '\bkotlin\b', '\bjvm\b', '\bmaven\b',
+    '\bgradle\b', '\bintellij\b', '\bjavafx\b', '\bswing\b', '\bscala\b', '\bjdk\b',
+]
+case_sensitive = []
+examples = [
+    "Java streams and lambdas",
+    "Spring Boot app won't start",
+]
+
+[[topics]]
+name = "csharp_dotnet"
+label = "C# and .NET"
+patterns = [
+    '(?<!\w)c#', '\bc ?sharp\b', '\.net\b', '\bdotnet\b', '\basp\.net', '\bblazor\b', '\bwpf\b',
+    '\bwinforms\b', '\bvb\.net\b', '\bvisual basic\b',
+]
+case_sensitive = []
+examples = [
+    "C# delegates vs events",
+    "Learning ASP.NET Core",
+]
+
+[[topics]]
+name = "c_systems"
+label = "C, C++ and systems"
+patterns = [
+    '(?<![\w#+])c\+\+', '\bcpp\b', '\bc programming\b', '\bc language\b', '\bpointers?\b',
+    '\bmalloc\b', '\bsegfault\w*', '\bsegmentation fault\b', '\bgcc\b', '\bclang\b', '\bcmake\b',
+    '\bmakefile\b', '\barduino\b', '\bembedded\b', '\bassembly\b', '\bx86\b', '\bmips\b',
+    '\bgolang\b', '\brust\b', '\bmicrocontroller\w*', '\braspberry pi\b',
+]
+case_sensitive = [
+    '''(?<![\w#+.'/\\-])C(?![\w#+'/\\:-])''',
+    '''(?<=[a-z,] )Go\b(?![-'])''',
+]
+examples = [
+    "C++ templates and header files",
+    "Pointers in C confuse me",
+    "Golang channels deadlock",
+]
+
+[[topics]]
+name = "dsa"
+label = "Algorithms and data structures"
+patterns = [
+    '\balgorithms?\b', '\bdata structures?\b', '\bdsa\b', '\bleetcode\b', '\bhackerrank\b',
+    '\brecursi(?:on|ve)\b', '\bbig ?o\b', '\btime complexity\b', '\bbinary search\b',
+    '\blinked lists?\b', '\bbinary trees?\b', '\bbst\b', '\bgraphs? (?:theory|traversal)', '\bbfs\b',
+    '\bdfs\b', '\b(?:bubble|merge|quick ?) ?sort\b', '\bsort(?:ing)? algorithm\w*',
+    '\bdynamic programming\b', '\bhash ?(?:map|table)s?\b',
+    '\bstack(?<!full stack)(?<!full-stack)(?<!tech stack)(?<!technology stack)(?<!mern stack)(?<!mean stack)(?<!mevn stack)(?<!lamp stack)(?<!pern stack)(?<!web stack)s?\b(?! ?overflow)',
+    '\bqueues?\b', '\bheaps?\b',
+]
+case_sensitive = []
+examples = [
+    "Struggling with recursion",
+    "Time complexity of binary search",
+]
+
+[[topics]]
+name = "tools"
+label = "Tools, OS and environment"
+patterns = [
+    '\bgit\b', '\bgithub\b', '\bgitlab\b', '\bvs ?code\b', '\bvisual studio\b', '\bide\b',
+    '\blinux\b', '\bterminal\b', '\bcommand line\b', '\bcli\b', '\bbash\b', '\bshell script\w*',
+    '\bdocker\w*', '\bubuntu\b', '\bwindows\b', '\bmac ?os\b', '\bn?vim\b', '\bpowershell\b',
+    '\bwsl\d?\b', '\baws\b', '\bazure\b', '\bcloud\b', '\bkubernetes\b', '\bcompil(?:er|ing|e)\b',
+    '\benvironment variables?\b',
+]
+case_sensitive = []
+examples = [
+    "How do I undo a git commit?",
+    "VS Code terminal not opening",
+]
+
+[[topics]]
+name = "career_learning"
+label = "Careers and learning to code"
+patterns = [
+    '\bjobs?\b', '\bcareers?\b', '\binterview\w*', '\bhired?\b', '\bhiring\b', '\bresume\b', '\bcv\b',
+    '\bsalary\b', '\bboot ?camps?\b', '\bdegree\b', '\bjunior\b', '\bentry[- ]level\b',
+    '\binternships?\b', '\bportfolio\b', '\bemploy\w*', '\blayoffs?\b', '\bcollege\b',
+    '\buniversity\b', '\bself[- ]taught\b', '\bcourses?\b', '\bcs50\w*', '\budemy\b', '\bcoursera\b',
+    '\bcodecademy\b', '\bfreecodecamp\b', '\bodin project\b', '\broadmap\b',
+    '\bwhere (?:to|do i|should i) start\w*', '\bbooks?\b', '\btutorials?\b', '\bbeginners?\b',
+    '\bfirst (?:programming )?language\b', '\b(?:which|what) language\b',
+    '\blearn(?:ing)? (?:to code|programming|coding)\b', '\bmotivat\w*', '\bburn ?out\b', '\bstudy\b',
+]
+case_sensitive = []
+examples = [
+    "Is a bootcamp worth it for a career change?",
+    "Where do I start learning to code?",
+    "Got my first junior developer job",
+]

@@ -1,0 +1,378 @@
+{
+  "annotator": "ChatGPT (GPT astra 6.2, labelled 2026-11-21)",
+  "validated_by_hand": false,
+  "rows": 300,
+  "blank": 0,
+  "unclear": 8,
+  "scored": 292,
+  "per_topic": [
+    {
+      "topic": "data_ml",
+      "population_share": 0.0275,
+      "labelled": 25,
+      "unclear": 0,
+      "scored": 25,
+      "correct": 17,
+      "precision": 0.68,
+      "precision_ci95": [
+        0.4841,
+        0.8279
+      ],
+      "lenient_correct": 21,
+      "lenient_precision": 0.84
+    },
+    {
+      "topic": "databases",
+      "population_share": 0.0291,
+      "labelled": 25,
+      "unclear": 0,
+      "scored": 25,
+      "correct": 19,
+      "precision": 0.76,
+      "precision_ci95": [
+        0.5657,
+        0.885
+      ],
+      "lenient_correct": 21,
+      "lenient_precision": 0.84
+    },
+    {
+      "topic": "mobile_game",
+      "population_share": 0.0473,
+      "labelled": 25,
+      "unclear": 0,
+      "scored": 25,
+      "correct": 13,
+      "precision": 0.52,
+      "precision_ci95": [
+        0.335,
+        0.6997
+      ],
+      "lenient_correct": 22,
+      "lenient_precision": 0.88
+    },
+    {
+      "topic": "web",
+      "population_share": 0.2047,
+      "labelled": 25,
+      "unclear": 0,
+      "scored": 25,
+      "correct": 13,
+      "precision": 0.52,
+      "precision_ci95": [
+        0.335,
+        0.6997
+      ],
+      "lenient_correct": 23,
+      "lenient_precision": 0.92
+    },
+    {
+      "topic": "python",
+      "population_share": 0.066,
+      "labelled": 25,
+      "unclear": 0,
+      "scored": 25,
+      "correct": 14,
+      "precision": 0.56,
+      "precision_ci95": [
+        0.3707,
+        0.7333
+      ],
+      "lenient_correct": 20,
+      "lenient_precision": 0.8
+    },
+    {
+      "topic": "java_jvm",
+      "population_share": 0.0392,
+      "labelled": 25,
+      "unclear": 0,
+      "scored": 25,
+      "correct": 16,
+      "precision": 0.64,
+      "precision_ci95": [
+        0.4452,
+        0.7975
+      ],
+      "lenient_correct": 21,
+      "lenient_precision": 0.84
+    },
+    {
+      "topic": "csharp_dotnet",
+      "population_share": 0.0177,
+      "labelled": 25,
+      "unclear": 0,
+      "scored": 25,
+      "correct": 14,
+      "precision": 0.56,
+      "precision_ci95": [
+        0.3707,
+        0.7333
+      ],
+      "lenient_correct": 21,
+      "lenient_precision": 0.84
+    },
+    {
+      "topic": "c_systems",
+      "population_share": 0.0665,
+      "labelled": 25,
+      "unclear": 1,
+      "scored": 24,
+      "correct": 13,
+      "precision": 0.5417,
+      "precision_ci95": [
+        0.3507,
+        0.7211
+      ],
+      "lenient_correct": 18,
+      "lenient_precision": 0.75
+    },
+    {
+      "topic": "dsa",
+      "population_share": 0.0381,
+      "labelled": 25,
+      "unclear": 0,
+      "scored": 25,
+      "correct": 15,
+      "precision": 0.6,
+      "precision_ci95": [
+        0.4074,
+        0.766
+      ],
+      "lenient_correct": 19,
+      "lenient_precision": 0.76
+    },
+    {
+      "topic": "tools",
+      "population_share": 0.0464,
+      "labelled": 25,
+      "unclear": 0,
+      "scored": 25,
+      "correct": 18,
+      "precision": 0.72,
+      "precision_ci95": [
+        0.5242,
+        0.8572
+      ],
+      "lenient_correct": 22,
+      "lenient_precision": 0.88
+    },
+    {
+      "topic": "career_learning",
+      "population_share": 0.1888,
+      "labelled": 25,
+      "unclear": 0,
+      "scored": 25,
+      "correct": 22,
+      "precision": 0.88,
+      "precision_ci95": [
+        0.7004,
+        0.9583
+      ],
+      "lenient_correct": 22,
+      "lenient_precision": 0.88
+    },
+    {
+      "topic": "other",
+      "population_share": 0.2286,
+      "labelled": 25,
+      "unclear": 7,
+      "scored": 18,
+      "correct": 4,
+      "precision": 0.2222,
+      "precision_ci95": [
+        0.09,
+        0.4521
+      ],
+      "lenient_correct": 4,
+      "lenient_precision": 0.2222
+    }
+  ],
+  "sample_accuracy": 0.6096,
+  "weighted_accuracy": 0.5531,
+  "weighted_lenient_accuracy": 0.7147,
+  "cohen_kappa": 0.5734,
+  "other_has_topic_rate": 0.7778,
+  "confusion": {
+    "data_ml": {
+      "data_ml": 17,
+      "databases": 0,
+      "mobile_game": 0,
+      "web": 0,
+      "python": 0,
+      "java_jvm": 0,
+      "csharp_dotnet": 0,
+      "c_systems": 0,
+      "dsa": 0,
+      "tools": 0,
+      "career_learning": 7,
+      "other": 1,
+      "unclear": 0
+    },
+    "databases": {
+      "data_ml": 1,
+      "databases": 19,
+      "mobile_game": 0,
+      "web": 2,
+      "python": 0,
+      "java_jvm": 0,
+      "csharp_dotnet": 0,
+      "c_systems": 0,
+      "dsa": 0,
+      "tools": 2,
+      "career_learning": 1,
+      "other": 0,
+      "unclear": 0
+    },
+    "mobile_game": {
+      "data_ml": 0,
+      "databases": 0,
+      "mobile_game": 13,
+      "web": 2,
+      "python": 0,
+      "java_jvm": 0,
+      "csharp_dotnet": 1,
+      "c_systems": 1,
+      "dsa": 0,
+      "tools": 3,
+      "career_learning": 5,
+      "other": 0,
+      "unclear": 0
+    },
+    "web": {
+      "data_ml": 0,
+      "databases": 1,
+      "mobile_game": 0,
+      "web": 13,
+      "python": 1,
+      "java_jvm": 1,
+      "csharp_dotnet": 0,
+      "c_systems": 0,
+      "dsa": 2,
+      "tools": 1,
+      "career_learning": 5,
+      "other": 1,
+      "unclear": 0
+    },
+    "python": {
+      "data_ml": 0,
+      "databases": 0,
+      "mobile_game": 2,
+      "web": 0,
+      "python": 14,
+      "java_jvm": 0,
+      "csharp_dotnet": 0,
+      "c_systems": 0,
+      "dsa": 1,
+      "tools": 1,
+      "career_learning": 7,
+      "other": 0,
+      "unclear": 0
+    },
+    "java_jvm": {
+      "data_ml": 0,
+      "databases": 0,
+      "mobile_game": 1,
+      "web": 0,
+      "python": 0,
+      "java_jvm": 16,
+      "csharp_dotnet": 0,
+      "c_systems": 0,
+      "dsa": 2,
+      "tools": 1,
+      "career_learning": 4,
+      "other": 1,
+      "unclear": 0
+    },
+    "csharp_dotnet": {
+      "data_ml": 0,
+      "databases": 0,
+      "mobile_game": 1,
+      "web": 0,
+      "python": 0,
+      "java_jvm": 0,
+      "csharp_dotnet": 14,
+      "c_systems": 0,
+      "dsa": 0,
+      "tools": 1,
+      "career_learning": 9,
+      "other": 0,
+      "unclear": 0
+    },
+    "c_systems": {
+      "data_ml": 0,
+      "databases": 0,
+      "mobile_game": 0,
+      "web": 0,
+      "python": 0,
+      "java_jvm": 0,
+      "csharp_dotnet": 1,
+      "c_systems": 13,
+      "dsa": 2,
+      "tools": 1,
+      "career_learning": 7,
+      "other": 0,
+      "unclear": 1
+    },
+    "dsa": {
+      "data_ml": 1,
+      "databases": 0,
+      "mobile_game": 0,
+      "web": 0,
+      "python": 0,
+      "java_jvm": 0,
+      "csharp_dotnet": 0,
+      "c_systems": 0,
+      "dsa": 15,
+      "tools": 1,
+      "career_learning": 7,
+      "other": 1,
+      "unclear": 0
+    },
+    "tools": {
+      "data_ml": 0,
+      "databases": 0,
+      "mobile_game": 0,
+      "web": 0,
+      "python": 1,
+      "java_jvm": 0,
+      "csharp_dotnet": 0,
+      "c_systems": 3,
+      "dsa": 0,
+      "tools": 18,
+      "career_learning": 3,
+      "other": 0,
+      "unclear": 0
+    },
+    "career_learning": {
+      "data_ml": 0,
+      "databases": 0,
+      "mobile_game": 0,
+      "web": 0,
+      "python": 0,
+      "java_jvm": 0,
+      "csharp_dotnet": 1,
+      "c_systems": 0,
+      "dsa": 1,
+      "tools": 1,
+      "career_learning": 22,
+      "other": 0,
+      "unclear": 0
+    },
+    "other": {
+      "data_ml": 0,
+      "databases": 0,
+      "mobile_game": 0,
+      "web": 3,
+      "python": 0,
+      "java_jvm": 0,
+      "csharp_dotnet": 0,
+      "c_systems": 3,
+      "dsa": 2,
+      "tools": 1,
+      "career_learning": 5,
+      "other": 4,
+      "unclear": 7
+    }
+  },
+  "comparison": null
+}

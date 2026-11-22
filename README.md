@@ -115,6 +115,40 @@ against 0.783, a gain of +0.0002 with a 95% interval of −0.0011 to +0.0013. **
 assumption is not supported on this subreddit and window.** The report shows why: graph position is
 largely a restatement of how much someone commented. Part 5 should report this as the answer to the
 research question rather than as a missing result.
+## Part 4 topics
+
+Each post gets one topic from keyword patterns in its title, flair and body. The 11 topics and their patterns are in `configs/topics.toml`, and the design is in [docs/part4_plan.md](docs/part4_plan.md). Run these from the project folder, in this order:
+
+```bash
+python scripts/build_topics.py            # topic per post, plus the blind validation sample
+python scripts/analyze_topics.py          # participation, concentration and reliance by topic
+python scripts/build_topic_features.py    # topic features per contributor and snapshot
+```
+
+The first takes about two minutes. They write `data/topics/post_topics.parquet`, `data/topics/topic_quarterly.parquet`, `data/topics/validation_sample.csv` and `data/features/topic_features.parquet`, which stay out of Git, and the reports [reports/part4_topics.md](reports/part4_topics.md) and `.json`. The tables are described in [docs/data_contract.md](docs/data_contract.md).
+
+The patterns are frozen. They were tuned once on a separate dev sample (`build_topics.py --dev`), and the changes are listed in the report. Don't tune them against the validation sample, because that would overstate precision. `build_topics.py` keeps an existing validation sample. `--resample` draws a new one, and the old labels then no longer match.
+
+### Labelling the validation sample
+
+`data/topics/validation_sample.csv` holds 300 questions, 25 per predicted topic, shuffled. It shows the title, flair and the start of the body, but not the predicted topic. It contains Reddit text, so never commit it. Fill in `human_topic` for each row with one of the topic names, `other` or `unclear`. `notes` is optional. Case and spaces don't matter, and blank rows are skipped.
+
+- Pick the subject the asker needs help with.
+- Frameworks go to their domain: Django and Flask to `web`, pandas to `data_ml`, Unity to `mobile_game`.
+- Study and career questions that don't depend on a language go to `career_learning`.
+- Use `unclear` if the title and excerpt can't decide.
+- Use `other` if no topic fits.
+
+The sample was labelled by ChatGPT, using the prompt in [docs/part4_labelling_prompt.md](docs/part4_labelling_prompt.md), and a person labels 60 of the same questions blind as a check. Score each run under its own name, so the runs don't overwrite each other:
+
+```bash
+python scripts/validate_topics.py --labels data/topics/validation_labels_chatgpt.csv --annotator "ChatGPT (GPT astra 6.2, labelled 2026-11-21)" --name chatgpt
+python scripts/validate_topics.py --labels data/topics/validation_labels_human_v2.csv --annotator human --name human --compare data/topics/validation_labels_chatgpt.csv --compare-annotator ChatGPT
+```
+
+A labels file needs `post_id` and `human_topic`. Other columns, in any order, are ignored, and a file saved from Excel as "CSV UTF-8" works. When the annotator isn't `human`, the report says it measures agreement with that annotator, not validation by hand. `--compare` adds a section on agreement between the two annotators on the questions both labelled: raw agreement, Cohen's kappa, a confusion table, and each annotator's accuracy against the keyword topics on those same questions. The sample holds Reddit post text, so check that the team is fine with sending it to an outside service before using one.
+
+Each run writes `reports/part4_validation_<name>.md`, `.json` and `reports/part4_validation_labels_<name>.csv`, which holds only `post_id`, `label` and `annotator`. Commit those files, then rerun `python scripts/analyze_topics.py` so `reports/part4_topics.md` quotes the latest agreement numbers.
 
 ## Working together
 

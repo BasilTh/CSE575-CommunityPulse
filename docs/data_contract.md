@@ -87,6 +87,53 @@ Months do not line up with quarterly windows exactly, so use `comments` and `pos
 | `author_first_seen.parquet` | `author`, `first_seen_utc`: earliest activity across all history back to 2009. Use it to separate new from long-standing contributors |
 | `comments.parquet` | Every comment in the window (1,674,889 rows). Not in the release zip, because it only exists after a rebuild from the raw data |
 
+## Part 4 tables
+
+These are built by the Part 4 scripts (see the README), not by the pipeline, and are not in the release zip. None of them has an author or text column except `topic_features`, which is keyed by author like `contributor_labels`.
+
+### `data/topics/post_topics.parquet`
+
+One row per post in `interim/posts.parquet` (238,644 rows).
+
+| Column | Meaning |
+|---|---|
+| `post_id`, `created_utc` | As in the posts table |
+| `is_question` | Not by a bot, not distinguished by a moderator, and not flaired resource or tutorial |
+| `post_type` | Normalized flair: `question`, `advice`, `debugging`, `code_review`, `topic`, `resource`, `tutorial`, `solved`, `discussion`, `other_flair` or `none`. Never a feature: `solved` is set after answers arrive |
+| `body_removed` | The body is `[removed]` or `[deleted]` |
+| `primary_topic` | The highest-scoring topic, or `other` when nothing matched |
+| `matched_topics` | Every topic with a match, `\|`-joined in config order; `""` if none |
+| `n_matched_topics` | How many topics matched |
+| `score_<topic>` | 2 × matches in title and flair + min(matches in body, 5), one column per topic |
+
+### `data/topics/topic_quarterly.parquet`
+
+One row per snapshot and topic, including `other` (15 × 12 = 180 rows). Each row covers the window `[t − 90 days, t)`: questions by the post's time, answers and comments by their own time.
+
+| Column | Meaning |
+|---|---|
+| `snapshot_date`, `snapshot_utc`, `split`, `topic` | Keys |
+| `n_questions`, `n_unanswered`, `unanswered_rate` | Questions asked in the window, and those that never got a direct answer |
+| `n_direct_answers`, `n_answerers` | Top-level comments on questions by someone other than the asker, and the people who wrote them |
+| `n_thread_contributors` | Everyone who commented in the topic's question threads, except the asker |
+| `top10_share`, `top1pct_share`, `n_for_half`, `gini`, `hhi` | How concentrated direct answers are among answerers |
+| `null_top10_mean`, `null_top10_p95`, `flagged` | The null model for "relies on few people", and whether `top10_share` is above its 95th percentile |
+| `top10_inactive_rate`, `labelled_answerer_inactive_rate`, `answer_share_from_leavers` | Fragility. **These use the inactivity window, so never use them as features.** NaN on test snapshots |
+
+### `data/features/topic_features.parquet`
+
+Same rows and order as `contributor_labels` (52,154), with keys `author`, `snapshot_date`, `snapshot_utc`, `split` and no label. Merge on `author` and `snapshot_utc` with `validate="one_to_one"`. Every column uses only replies with `created_utc < snapshot_utc`.
+
+| Column | Meaning |
+|---|---|
+| `topic_replies_<topic>` | Replies to someone else in the 90-day window, in threads with that primary topic. One column per topic plus `other` and `unknown`. `unknown` means the thread's post isn't in `interim/posts.parquet`, such as December 2019 threads. The columns sum to `n_observation_replies` |
+| `topic_n_topics` | Topics, other than `other` and `unknown`, with at least one reply |
+| `topic_entropy` | Natural-log entropy of replies over the known topics, `other` included. 0 with no replies |
+| `topic_top_share` | Share of known-topic replies that went to the person's most-replied topic. 0 with no replies |
+| `topic_log_peers` | Reply-weighted mean of log(1 + distinct repliers in that topic in the same window, across everyone). Low means a niche helper |
+
+**Leakage note.** A post's topic comes from its title, flair and body, and never from `score`, `num_comments`, `retrieved_utc` or `post_type`. The title and body were written when the post was made, but flair can be set or changed later by the asker or a moderator, so the topic is not strictly built from text that existed at posting time. A body removed after the snapshot makes the post title-only, so its topic may differ from what someone saw at the time (rule 3). Threads of non-question posts, such as tutorial-flaired posts, still count toward `topic_features` through the thread's topic; the `Tutorial` flair itself matches the career_learning pattern.
+
 ## Things to know by part
 
 - **Part 2:** the classes are close to balanced, at about 44% inactive.
