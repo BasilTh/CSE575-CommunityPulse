@@ -127,6 +127,8 @@ python scripts/build_topic_features.py    # topic features per contributor and s
 
 The first takes about two minutes. They write `data/topics/post_topics.parquet`, `data/topics/topic_quarterly.parquet`, `data/topics/validation_sample.csv` and `data/features/topic_features.parquet`, which stay out of Git, and the reports [reports/part4_topics.md](reports/part4_topics.md) and `.json`. The tables are described in [docs/data_contract.md](docs/data_contract.md).
 
+`python scripts/plot_topics.py` writes the figures to `reports/figures/` (see its [README](reports/figures/README.md)) and needs only the committed `reports/part4_topics.json` and `reports/part4_validation_chatgpt.json`.
+
 The patterns are frozen. They were tuned once on a separate dev sample (`build_topics.py --dev`), and the changes are listed in the report. Don't tune them against the validation sample, because that would overstate precision. `build_topics.py` keeps an existing validation sample. `--resample` draws a new one, and the old labels then no longer match.
 
 ### Labelling the validation sample
