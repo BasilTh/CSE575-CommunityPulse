@@ -1,0 +1,438 @@
+{
+  "source": "data/processed/user_activity_monthly.parquet, data/interim/author_first_seen.parquet",
+  "note": "Counts per month for contributors after removing bots and deleted authors. new_contributors = first activity in the subreddit's whole history that month. helpers = contributors with at least one reply to someone else that month.",
+  "months": [
+    {
+      "month": "2020-01",
+      "posts": 3477,
+      "comments": 24969,
+      "replies_to_others": 24735,
+      "contributors": 8174,
+      "helpers": 7080,
+      "new_contributors": 3930
+    },
+    {
+      "month": "2020-02",
+      "posts": 3705,
+      "comments": 24289,
+      "replies_to_others": 24050,
+      "contributors": 8076,
+      "helpers": 6859,
+      "new_contributors": 3615
+    },
+    {
+      "month": "2020-03",
+      "posts": 4080,
+      "comments": 25048,
+      "replies_to_others": 24797,
+      "contributors": 9168,
+      "helpers": 7654,
+      "new_contributors": 4422
+    },
+    {
+      "month": "2020-04",
+      "posts": 5445,
+      "comments": 31347,
+      "replies_to_others": 31013,
+      "contributors": 11396,
+      "helpers": 9387,
+      "new_contributors": 5894
+    },
+    {
+      "month": "2020-05",
+      "posts": 4774,
+      "comments": 35927,
+      "replies_to_others": 35576,
+      "contributors": 11809,
+      "helpers": 10214,
+      "new_contributors": 5910
+    },
+    {
+      "month": "2020-06",
+      "posts": 4055,
+      "comments": 29920,
+      "replies_to_others": 29673,
+      "contributors": 10156,
+      "helpers": 8812,
+      "new_contributors": 4799
+    },
+    {
+      "month": "2020-07",
+      "posts": 4202,
+      "comments": 29368,
+      "replies_to_others": 29138,
+      "contributors": 10206,
+      "helpers": 8698,
+      "new_contributors": 4814
+    },
+    {
+      "month": "2020-08",
+      "posts": 4129,
+      "comments": 30256,
+      "replies_to_others": 29987,
+      "contributors": 9697,
+      "helpers": 8341,
+      "new_contributors": 4520
+    },
+    {
+      "month": "2020-09",
+      "posts": 3907,
+      "comments": 27712,
+      "replies_to_others": 27462,
+      "contributors": 8934,
+      "helpers": 7635,
+      "new_contributors": 4230
+    },
+    {
+      "month": "2020-10",
+      "posts": 3812,
+      "comments": 27802,
+      "replies_to_others": 27554,
+      "contributors": 9618,
+      "helpers": 8317,
+      "new_contributors": 4324
+    },
+    {
+      "month": "2020-11",
+      "posts": 3744,
+      "comments": 25028,
+      "replies_to_others": 24792,
+      "contributors": 9065,
+      "helpers": 7715,
+      "new_contributors": 4130
+    },
+    {
+      "month": "2020-12",
+      "posts": 3661,
+      "comments": 25593,
+      "replies_to_others": 25360,
+      "contributors": 9058,
+      "helpers": 7671,
+      "new_contributors": 3975
+    },
+    {
+      "month": "2021-01",
+      "posts": 3936,
+      "comments": 26820,
+      "replies_to_others": 26576,
+      "contributors": 9786,
+      "helpers": 8280,
+      "new_contributors": 4528
+    },
+    {
+      "month": "2021-02",
+      "posts": 3843,
+      "comments": 24029,
+      "replies_to_others": 23775,
+      "contributors": 9248,
+      "helpers": 7716,
+      "new_contributors": 4444
+    },
+    {
+      "month": "2021-03",
+      "posts": 3924,
+      "comments": 26555,
+      "replies_to_others": 26292,
+      "contributors": 9846,
+      "helpers": 8398,
+      "new_contributors": 4567
+    },
+    {
+      "month": "2021-04",
+      "posts": 3840,
+      "comments": 25616,
+      "replies_to_others": 25371,
+      "contributors": 9603,
+      "helpers": 8150,
+      "new_contributors": 4439
+    },
+    {
+      "month": "2021-05",
+      "posts": 4153,
+      "comments": 28452,
+      "replies_to_others": 28187,
+      "contributors": 10404,
+      "helpers": 8833,
+      "new_contributors": 4905
+    },
+    {
+      "month": "2021-06",
+      "posts": 3811,
+      "comments": 26097,
+      "replies_to_others": 25880,
+      "contributors": 9745,
+      "helpers": 8252,
+      "new_contributors": 4418
+    },
+    {
+      "month": "2021-07",
+      "posts": 3253,
+      "comments": 26514,
+      "replies_to_others": 26303,
+      "contributors": 9680,
+      "helpers": 8502,
+      "new_contributors": 4307
+    },
+    {
+      "month": "2021-08",
+      "posts": 3211,
+      "comments": 28014,
+      "replies_to_others": 27795,
+      "contributors": 10041,
+      "helpers": 8885,
+      "new_contributors": 4447
+    },
+    {
+      "month": "2021-09",
+      "posts": 3310,
+      "comments": 30194,
+      "replies_to_others": 29981,
+      "contributors": 9773,
+      "helpers": 8653,
+      "new_contributors": 4192
+    },
+    {
+      "month": "2021-10",
+      "posts": 3405,
+      "comments": 30194,
+      "replies_to_others": 29958,
+      "contributors": 11168,
+      "helpers": 9930,
+      "new_contributors": 4942
+    },
+    {
+      "month": "2021-11",
+      "posts": 3654,
+      "comments": 34046,
+      "replies_to_others": 33840,
+      "contributors": 11707,
+      "helpers": 10397,
+      "new_contributors": 5042
+    },
+    {
+      "month": "2021-12",
+      "posts": 3607,
+      "comments": 35433,
+      "replies_to_others": 35158,
+      "contributors": 12652,
+      "helpers": 11339,
+      "new_contributors": 5628
+    },
+    {
+      "month": "2022-01",
+      "posts": 4361,
+      "comments": 41979,
+      "replies_to_others": 41710,
+      "contributors": 14457,
+      "helpers": 12870,
+      "new_contributors": 6837
+    },
+    {
+      "month": "2022-02",
+      "posts": 4123,
+      "comments": 36366,
+      "replies_to_others": 36106,
+      "contributors": 12383,
+      "helpers": 10970,
+      "new_contributors": 5379
+    },
+    {
+      "month": "2022-03",
+      "posts": 4560,
+      "comments": 40706,
+      "replies_to_others": 40391,
+      "contributors": 13109,
+      "helpers": 11542,
+      "new_contributors": 5638
+    },
+    {
+      "month": "2022-04",
+      "posts": 4536,
+      "comments": 42472,
+      "replies_to_others": 42123,
+      "contributors": 13579,
+      "helpers": 12037,
+      "new_contributors": 5896
+    },
+    {
+      "month": "2022-05",
+      "posts": 4794,
+      "comments": 41647,
+      "replies_to_others": 41285,
+      "contributors": 13717,
+      "helpers": 12013,
+      "new_contributors": 5943
+    },
+    {
+      "month": "2022-06",
+      "posts": 4428,
+      "comments": 39934,
+      "replies_to_others": 39643,
+      "contributors": 13492,
+      "helpers": 11816,
+      "new_contributors": 5886
+    },
+    {
+      "month": "2022-07",
+      "posts": 4747,
+      "comments": 42569,
+      "replies_to_others": 42225,
+      "contributors": 14110,
+      "helpers": 12368,
+      "new_contributors": 6140
+    },
+    {
+      "month": "2022-08",
+      "posts": 4544,
+      "comments": 42317,
+      "replies_to_others": 42021,
+      "contributors": 13649,
+      "helpers": 11911,
+      "new_contributors": 6046
+    },
+    {
+      "month": "2022-09",
+      "posts": 4231,
+      "comments": 39207,
+      "replies_to_others": 38888,
+      "contributors": 12994,
+      "helpers": 11363,
+      "new_contributors": 5505
+    },
+    {
+      "month": "2022-10",
+      "posts": 4415,
+      "comments": 36795,
+      "replies_to_others": 36472,
+      "contributors": 12802,
+      "helpers": 11086,
+      "new_contributors": 5545
+    },
+    {
+      "month": "2022-11",
+      "posts": 4225,
+      "comments": 36407,
+      "replies_to_others": 36094,
+      "contributors": 12732,
+      "helpers": 11180,
+      "new_contributors": 5249
+    },
+    {
+      "month": "2022-12",
+      "posts": 4089,
+      "comments": 31452,
+      "replies_to_others": 31170,
+      "contributors": 11003,
+      "helpers": 9288,
+      "new_contributors": 4560
+    },
+    {
+      "month": "2023-01",
+      "posts": 3941,
+      "comments": 31734,
+      "replies_to_others": 31493,
+      "contributors": 11455,
+      "helpers": 9768,
+      "new_contributors": 4909
+    },
+    {
+      "month": "2023-02",
+      "posts": 3531,
+      "comments": 30249,
+      "replies_to_others": 30013,
+      "contributors": 11002,
+      "helpers": 9445,
+      "new_contributors": 4555
+    },
+    {
+      "month": "2023-03",
+      "posts": 3543,
+      "comments": 28916,
+      "replies_to_others": 28655,
+      "contributors": 10956,
+      "helpers": 9364,
+      "new_contributors": 4525
+    },
+    {
+      "month": "2023-04",
+      "posts": 2954,
+      "comments": 28772,
+      "replies_to_others": 28558,
+      "contributors": 10928,
+      "helpers": 9534,
+      "new_contributors": 4492
+    },
+    {
+      "month": "2023-05",
+      "posts": 2984,
+      "comments": 27252,
+      "replies_to_others": 27053,
+      "contributors": 10130,
+      "helpers": 8787,
+      "new_contributors": 4237
+    },
+    {
+      "month": "2023-06",
+      "posts": 2540,
+      "comments": 21478,
+      "replies_to_others": 21299,
+      "contributors": 9610,
+      "helpers": 8317,
+      "new_contributors": 4771
+    },
+    {
+      "month": "2023-07",
+      "posts": 4059,
+      "comments": 28621,
+      "replies_to_others": 28375,
+      "contributors": 11344,
+      "helpers": 9470,
+      "new_contributors": 5707
+    },
+    {
+      "month": "2023-08",
+      "posts": 3993,
+      "comments": 31473,
+      "replies_to_others": 31235,
+      "contributors": 11463,
+      "helpers": 9589,
+      "new_contributors": 5216
+    },
+    {
+      "month": "2023-09",
+      "posts": 3831,
+      "comments": 33929,
+      "replies_to_others": 33649,
+      "contributors": 12944,
+      "helpers": 11154,
+      "new_contributors": 5872
+    },
+    {
+      "month": "2023-10",
+      "posts": 3962,
+      "comments": 33490,
+      "replies_to_others": 33255,
+      "contributors": 12687,
+      "helpers": 10580,
+      "new_contributors": 5944
+    },
+    {
+      "month": "2023-11",
+      "posts": 3966,
+      "comments": 31879,
+      "replies_to_others": 31612,
+      "contributors": 11835,
+      "helpers": 9936,
+      "new_contributors": 5300
+    },
+    {
+      "month": "2023-12",
+      "posts": 3510,
+      "comments": 28765,
+      "replies_to_others": 28507,
+      "contributors": 10629,
+      "helpers": 8934,
+      "new_contributors": 4769
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# ASU brand colours: maroon #8C1D40, gold #FFC627, black #000000, white #FFFFFF
+[theme]
+base = "light"
+primaryColor = "#8C1D40"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F3F0"
+textColor = "#000000"
+
+[theme.sidebar]
+backgroundColor = "#8C1D40"
+textColor = "#FFFFFF"
+primaryColor = "#FFC627"
+secondaryBackgroundColor = "#6E1532"
+
+[browser]
+gatherUsageStats = false
