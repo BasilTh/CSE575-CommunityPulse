@@ -1,260 +1,201 @@
-"""Part 3 figures for the report, drawn from reports/part3_combined.json.
+"""Draw the Part 3 figures from the committed report.
 
-Run from the project root after scripts/train_combined.py:
+Run from the project root; it needs only reports/part3_combined.json, not data/:
 
     python scripts/make_part3_figures.py
+    python scripts/make_part3_figures.py --out some/other/folder
 
-Writes PNG (200 dpi) and SVG of each figure into reports/figures/:
-
-    part3_individual_vs_network  the headline comparison, plus the gain and its 95% interval
-    part3_redundancy             why the gain is zero: each network feature against its closest
-                                 individual feature, and against the label
-
-Nothing is recomputed here, so the figures always agree with the report. They read the test
-section when it is present and fall back to validation alone when it is not.
+Writes part3_*.png and part3_*.svg to reports/figures/, in the same style and with the same
+deterministic saving as the Part 4 figures, so the two sets sit together in the report. Nothing is
+recomputed here, so a figure cannot disagree with the report. The test panel appears only once the
+report holds test results.
 """
 
+import argparse
 import json
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import matplotlib as mpl
+from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
-from matplotlib.path import Path as MplPath
-from matplotlib.patches import PathPatch
 
-from communitypulse.config import load_config
-
-# Palette: the validated categorical slots 1 and 2 for the two models, and the chart chrome.
-# Figure 2 uses the emphasis pattern instead: slot 1 for the point, the de-emphasis gray for context.
-BLUE, ORANGE = "#2a78d6", "#eb6834"
-GRAY = "#898781"
-SURFACE = "#fcfcfb"
-INK, INK_2, MUTED = "#0b0b0b", "#52514e", "#898781"
-GRID, BASELINE = "#e1e0d9", "#c3c2b7"
-
-MODELS = ["logistic", "boosting"]
-MODEL_COLORS = {"logistic": BLUE, "boosting": ORANGE}
-SET_LABELS = {"individual": "Individual only", "network": "Network only", "combined": "Individual + network"}
-
-# Saved at 200 dpi, so 12 canvas pixels is the 24-pixel cap on how thick a bar may be.
-BAR_CAP_PX, BAR_GAP_PX = 12, 2
-
-plt.rcParams.update(
-    {
-        "font.family": "sans-serif",
-        "font.sans-serif": ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
-        "font.size": 9,
-        "figure.facecolor": SURFACE,
-        "axes.facecolor": SURFACE,
-        "savefig.facecolor": SURFACE,
-        "text.color": INK,
-        "axes.labelcolor": INK_2,
-        "xtick.color": MUTED,
-        "ytick.color": MUTED,
-        "svg.fonttype": "none",
-    }
+from communitypulse.figures import (
+    ACCENT,
+    BAR_HEIGHT,
+    DOT,
+    GRID,
+    HAIRLINE,
+    INK,
+    INK_2,
+    LINE,
+    MUTED,
+    RING,
+    STYLE,
+    SURFACE,
+    TITLE_X,
+    save_figure,
 )
 
+# Part 4 reserves blue for "relies on few" and orange for the one thing a chart is about. Here the
+# two hues carry the two models instead, which is the only identity either figure needs.
+MODELS = ["logistic", "boosting"]
+MODEL_COLORS = {"logistic": ACCENT, "boosting": "#eb6834"}
+SET_LABELS = {"individual": "Individual", "network": "Network", "combined": "Combined"}
 
-def style(ax, grid_axis="x"):
-    """Hairline solid grid, recessive axes, no box."""
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_linewidth(0.8)
-        ax.spines[side].set_color(BASELINE)
-    ax.grid(axis=grid_axis, color=GRID, linewidth=0.8, linestyle="-")
+WIDE = (10.0, 5.625)  # 2000 x 1125 px, as Part 4
+TALL = (10.0, 7.5)  # 2000 x 1500 px: seventeen rows need the height
+
+
+def _header(fig, title, subtitle):
+    fig.text(TITLE_X, 0.955, title, fontsize=15, fontweight="bold", color=INK, ha="left", va="top")
+    fig.text(TITLE_X, 0.887, subtitle, fontsize=10.5, color=INK_2, ha="left", va="top", linespacing=1.45)
+
+
+def _grid_axes(ax, labels, invert=True):
+    """Rows top to bottom, a hairline x grid, the baseline as the only spine."""
+    ax.set_yticks(range(len(labels)), labels)
+    ax.tick_params(axis="y", labelcolor=INK)
+    if invert:
+        ax.set_ylim(len(labels) - 0.5, -0.5)
+    ax.spines["bottom"].set_visible(False)
+    ax.xaxis.grid(True, color=GRID, linewidth=HAIRLINE)
     ax.set_axisbelow(True)
-    ax.tick_params(length=0, labelsize=8)
 
 
-def _px(ax, pixels, axis):
-    """How many data units `pixels` covers on this axis, for mark specs given in px."""
-    bbox = ax.get_window_extent()
-    if axis == "x":
-        low, high = ax.get_xlim()
-        return pixels * (high - low) / bbox.width
-    low, high = ax.get_ylim()
-    return pixels * (high - low) / bbox.height
+def _tip_label(ax, x, y, label, pad):
+    """A value beside a bar, on a surface-coloured backing so a reference line breaks cleanly behind it."""
+    ax.text(x + pad, y, label, va="center", ha="left", fontsize=8.5, color=INK, zorder=5,
+            bbox=dict(boxstyle="square,pad=0.15", facecolor=SURFACE, edgecolor="none"))
 
 
-def rounded_bar(ax, start, centre, length, thickness, color, horizontal=True, radius_px=4):
-    """A bar with a 4px rounded data-end, square at the baseline, as the mark spec asks.
-
-    `start` is the baseline, `length` the signed extent, `centre` the middle of the band.
-    """
-    axis = "x" if horizontal else "y"
-    radius = min(_px(ax, radius_px, axis), abs(length)) * (1 if length >= 0 else -1)
-    lo, hi = centre - thickness / 2, centre + thickness / 2
-    end = start + length
-    corner = end - radius
-    if horizontal:
-        points = [(start, lo), (corner, lo), (end, lo), (end, centre), (end, hi), (corner, hi), (start, hi)]
-    else:
-        points = [(lo, start), (lo, corner), (lo, end), (centre, end), (hi, end), (hi, corner), (hi, start)]
-    codes = [MplPath.MOVETO, MplPath.LINETO, MplPath.CURVE3, MplPath.CURVE3, MplPath.CURVE3,
-             MplPath.CURVE3, MplPath.LINETO]
-    ax.add_patch(
-        PathPatch(MplPath(points + [points[0]], codes + [MplPath.CLOSEPOLY]),
-                  facecolor=color, edgecolor="none", zorder=2)
-    )
-
-
-def bar_thickness(ax, axis="y", per_band=1, band=1.0):
-    """At or under the pixel cap, leaving a 2px surface gap between neighbours."""
-    return min(band / per_band - _px(ax, BAR_GAP_PX, axis), _px(ax, BAR_CAP_PX, axis))
-
-
-def figure_comparison(report, path):
-    """Individual only vs. with the network: the bars, then the gain against zero."""
+def plot_comparison(report: dict) -> Figure:
+    """The headline: individual only against individual plus the network, and the gain against zero."""
     splits = [("Validation", report["validation"])]
     if report.get("test"):
         splits.append(("Test", report["test"]))
-
-    figure = plt.figure(figsize=(4.3 * len(splits) + 4.6, 3.5))
-    axes = figure.subplots(1, len(splits) + 1, width_ratios=[1.0] * len(splits) + [1.25])
-    figure.subplots_adjust(left=0.105, right=0.985, top=0.70, bottom=0.165, wspace=0.42)
     sets = list(SET_LABELS)
 
-    for column, (split_name, results) in enumerate(splits):
-        ax = axes[column]
-        # Extra headroom above the top group, so the base-rate note never sits on a bar.
-        ax.set_ylim(-0.62, len(sets) + 0.12)
-        ax.set_xlim(0, 1.0)
-        style(ax)
-        figure.canvas.draw()
+    with mpl.rc_context(STYLE):
+        fig = Figure(figsize=WIDE, dpi=200, facecolor=SURFACE)
+        _header(
+            fig,
+            "Interaction features do not improve on individual activity",
+            "PR-AUC for the individual features, the reply-network features, and both together. Same models and\n"
+            "evaluation code as Part 2; thresholds chosen on validation. Intervals are 95%, resampling contributors.\n"
+            "The hairline marks the floor: predicting everyone inactive.",
+        )
+        fig.subplots_adjust(left=0.105, right=0.995, top=0.675, bottom=0.135, wspace=0.42)
+        axes = fig.subplots(1, len(splits) + 1, width_ratios=[1.0] * len(splits) + [1.3])
 
-        thickness = bar_thickness(ax, per_band=len(MODELS))
-        step = thickness + _px(ax, BAR_GAP_PX, "y")
-        for index, model in enumerate(MODELS):
-            for position, set_name in enumerate(sets):
-                value = results[f"{set_name} / {model}"]["pr_auc"]
-                # Top row is the first feature set, and the first model sits above the second.
-                centre = (len(sets) - 1 - position) + ((len(MODELS) - 1) / 2 - index) * step
-                rounded_bar(ax, 0, centre, value, thickness, MODEL_COLORS[model])
-                ax.text(value + 0.022, centre, f"{value:.3f}", ha="left", va="center",
-                        fontsize=7.5, color=INK_2)
+        # Only three rows per panel, so the band is wide: hold the bars near 24px and leave the rest air.
+        thickness, step = 0.13, 0.15
+        for column, (split_name, results) in enumerate(splits):
+            ax = axes[column]
+            _grid_axes(ax, [SET_LABELS[s] for s in sets])
+            for index, model in enumerate(MODELS):
+                values = [results[f"{s} / {model}"]["pr_auc"] for s in sets]
+                offset = (index - (len(MODELS) - 1) / 2) * step
+                ax.barh([y + offset for y in range(len(sets))], values, height=thickness,
+                        color=MODEL_COLORS[model], zorder=2)
+                for y, value in enumerate(values):
+                    _tip_label(ax, value, y + offset, f"{value:.3f}", pad=0.02)
 
-        floor = results[f"individual / {MODELS[0]}"]["inactive_rate"]
-        ax.axvline(floor, color=MUTED, linewidth=0.8, zorder=1)
-        ax.text(floor - 0.025, len(sets) + 0.06, f"predict everyone inactive ({floor:.3f})",
-                ha="right", va="top", fontsize=7, color=MUTED)
+            floor = results[f"individual / {MODELS[0]}"]["inactive_rate"]
+            ax.axvline(floor, color=INK_2, linewidth=HAIRLINE, zorder=3)
+            ax.set_xlim(0, 1.0)
+            ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
+            rows = results[f"individual / {MODELS[0]}"]["rows"]
+            ax.set_xlabel(f"PR-AUC · {split_name.lower()}, {rows:,} rows · floor {floor:.3f}",
+                          fontsize=9.5, labelpad=7)
 
-        ax.set_yticks(range(len(sets)))
-        ax.set_yticklabels([SET_LABELS[s] for s in sets][::-1], fontsize=8.5, color=INK_2)
-        ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
-        ax.set_xlabel("PR-AUC")
-        rows = results[f"individual / {MODELS[0]}"]["rows"]
-        ax.set_title(f"{split_name}  ·  {rows:,} rows", fontsize=9.5, color=INK, pad=10)
+        # The gain needs its own scale: at the scale of the bars it is invisible, which is the finding.
+        ax = axes[len(splits)]
+        gains = [
+            (model, report["hypothesis"][model]["gain"], report["hypothesis"][model]["gain_ci"], "validation")
+            for model in MODELS
+        ]
+        if report.get("test"):
+            interval = report["test"].get("boosting gain (combined - individual)", {}).get("gain_ci")
+            if interval:
+                gain = (report["test"]["combined / boosting"]["pr_auc"]
+                        - report["test"]["individual / boosting"]["pr_auc"])
+                gains.append(("boosting", gain, interval, "test"))
 
-    # The gain on its own scale, because at the scale of the bars it is invisible — which is the point.
-    ax = axes[len(splits)]
-    gains = [
-        (f"{model}, validation", report["hypothesis"][model]["gain"],
-         report["hypothesis"][model]["gain_ci"], model)
-        for model in MODELS
-    ]
-    if report.get("test"):
-        test = report["test"]
-        interval = test.get("boosting gain (combined - individual)", {}).get("gain_ci")
-        if interval:
-            gain = test["combined / boosting"]["pr_auc"] - test["individual / boosting"]["pr_auc"]
-            gains.append(("boosting, test", gain, interval, "boosting"))
+        _grid_axes(ax, [f"{model}\n{split}" for model, _, _, split in gains])
+        span = max(max(abs(low), abs(high)) for _, _, (low, high), _ in gains) * 1.35
+        for y, (model, gain, (low, high), _) in enumerate(gains):
+            colour = MODEL_COLORS[model]
+            ax.plot([low, high], [y, y], color=colour, linewidth=LINE, solid_capstyle="round", zorder=2)
+            ax.plot([gain], [y], marker="o", markersize=DOT, color=colour, markeredgecolor=SURFACE,
+                    markeredgewidth=RING, zorder=4)
+            ax.text(0, y - 0.34, f"{gain:+.4f}   [{low:+.4f}, {high:+.4f}]", ha="center", va="bottom",
+                    fontsize=8.5, color=INK, zorder=5,
+                    bbox=dict(boxstyle="square,pad=0.15", facecolor=SURFACE, edgecolor="none"))
+        ax.axvline(0, color=INK_2, linewidth=HAIRLINE, zorder=3)
+        ax.set_xlim(-span, span)
+        ax.set_xlabel("PR-AUC gain from adding the network\nfeatures · every interval crosses zero",
+                      fontsize=9.5, labelpad=7)
 
-    span = max(max(abs(low), abs(high)) for _, _, (low, high), _ in gains) * 1.3
-    ax.set_xlim(-span, span)
-    ax.set_ylim(-0.62, len(gains) - 0.38)
-    style(ax)
-    ax.axvline(0, color=INK_2, linewidth=1.0, zorder=1)
-
-    for index, (label, gain, (low, high), model) in enumerate(gains):
-        y = len(gains) - 1 - index
-        colour = MODEL_COLORS[model]
-        ax.plot([low, high], [y, y], color=colour, linewidth=2.0, solid_capstyle="round", zorder=2)
-        ax.plot([gain], [y], marker="o", markersize=8, color=colour, markeredgecolor=SURFACE,
-                markeredgewidth=2.0, zorder=3)
-        ax.text(gain, y + 0.26, f"{gain:+.4f}   [{low:+.4f}, {high:+.4f}]", ha="center", va="bottom",
-                fontsize=7.5, color=INK_2)
-
-    ax.set_yticks(range(len(gains)))
-    ax.set_yticklabels([label for label, *_ in gains][::-1], fontsize=8.5, color=INK_2)
-    ax.set_xlabel("PR-AUC gain from adding the network features")
-    ax.set_title("Gain over individual alone  ·  every interval crosses zero",
-                 fontsize=9.5, color=INK, pad=10)
-
-    figure.suptitle("Interaction features do not improve on individual activity",
-                    fontsize=12.5, color=INK, x=0.105, ha="left", y=0.955)
-    figure.text(0.105, 0.855, "Same models, same evaluation code, thresholds chosen on validation. "
-                "Intervals are 95%, from resampling contributors.",
-                ha="left", fontsize=8.5, color=INK_2)
-    figure.legend(
-        handles=[Line2D([], [], marker="s", linestyle="none", markersize=7.5,
-                        color=MODEL_COLORS[m], label=m) for m in MODELS],
-        loc="upper right", bbox_to_anchor=(0.985, 0.985), ncol=len(MODELS), frameon=False,
-        fontsize=8.5, labelcolor=INK_2, handletextpad=0.5, columnspacing=1.4,
-    )
-    save(figure, path)
+        fig.legend(
+            handles=[Line2D([], [], marker="s", linestyle="none", markersize=8,
+                            color=MODEL_COLORS[m], label=m) for m in MODELS],
+            loc="upper left", bbox_to_anchor=(TITLE_X - 0.007, 0.755), ncol=len(MODELS), frameon=False,
+            fontsize=9, labelcolor=INK_2, handletextpad=0.5, columnspacing=1.6, borderaxespad=0,
+        )
+    return fig
 
 
-def figure_redundancy(report, path):
+def plot_redundancy(report: dict) -> Figure:
     """Why the gain is zero: the network features restate the individual ones."""
     rows = report["redundancy"]
     labels = [f"{r['feature']}  →  {r['closest_individual']}" for r in rows]
-    panels = [
-        ("Overlap with the closest individual feature", "spearman", BLUE, "|Spearman| on train"),
-        ("Own correlation with is_inactive", "with_label", GRAY, "|Spearman| with the label"),
-    ]
+    overlaps = [abs(r["spearman"]) for r in rows]
+    with_label = [abs(r["with_label"]) for r in rows]
+    strong = sum(1 for value in overlaps if value > 0.85)
 
-    figure, axes = plt.subplots(1, 2, figsize=(11.0, 6.6), sharey=True, width_ratios=[1.62, 1.0])
-    figure.subplots_adjust(left=0.265, right=0.985, top=0.775, bottom=0.08, wspace=0.055)
+    with mpl.rc_context(STYLE):
+        fig = Figure(figsize=TALL, dpi=200, facecolor=SURFACE)
+        _header(
+            fig,
+            "Graph position mostly restates how much someone commented",
+            f"Each network feature against the individual feature it most resembles, by Spearman correlation on "
+            f"train. {strong} of the {len(rows)}\noverlap above 0.85, so the combined model has little left to "
+            "learn. The panels carry different scales: these\nfeatures do hold signal, it is just not new signal.",
+        )
+        # The row labels are two feature names wide, so the left margin has to be generous.
+        fig.subplots_adjust(left=0.305, right=0.985, top=0.775, bottom=0.075, wspace=0.05)
+        axes = fig.subplots(1, 2, sharey=True, width_ratios=[1.6, 1.0])
 
-    for ax, (title, key, colour, xlabel) in zip(axes, panels):
-        values = [abs(r[key]) for r in rows]
-        ax.set_ylim(-0.62, len(rows) - 0.38)
-        ax.set_xlim(0, max(values) * 1.17)
-        style(ax)
-        figure.canvas.draw()
+        for ax, (values, colour, label, pad) in zip(
+            axes,
+            [(overlaps, ACCENT, "|Spearman| with the closest individual feature", 0.012),
+             (with_label, MUTED, "|Spearman| with is_inactive", 0.004)],
+        ):
+            _grid_axes(ax, labels)
+            ax.barh(range(len(rows)), values, height=BAR_HEIGHT, color=colour, zorder=2)
+            ax.set_xlim(0, max(values) * 1.18)
+            ax.set_xlabel(label, fontsize=9.5, labelpad=7)
 
-        thickness = bar_thickness(ax)
-        for index, row in enumerate(rows):
-            y = len(rows) - 1 - index
-            rounded_bar(ax, 0, y, abs(row[key]), thickness, colour)
-            ax.text(abs(row[key]) + max(values) * 0.022, y, f"{row[key]:+.3f}",
-                    ha="left", va="center", fontsize=7.5, color=INK_2)
+        for y, row in enumerate(rows):
+            _tip_label(axes[0], abs(row["spearman"]), y, f"{row['spearman']:+.3f}", pad=0.012)
+            _tip_label(axes[1], abs(row["with_label"]), y, f"{row['with_label']:+.3f}", pad=0.004)
 
-        ax.set_xlabel(xlabel)
-        ax.set_title(title, fontsize=9.5, color=INK, pad=10)
-
-    # Behind the bars, so the threshold reads as chrome rather than as data.
-    axes[0].axvline(0.8, color=MUTED, linewidth=0.8, zorder=1)
-    axes[0].text(0.8, -0.58, " |ρ| = 0.8", ha="left", va="bottom", fontsize=7, color=MUTED)
-    axes[0].set_yticks(range(len(rows)))
-    axes[0].set_yticklabels(labels[::-1], fontsize=7.5, color=INK_2, family="monospace")
-
-    figure.suptitle("Graph position mostly restates how much someone commented",
-                    fontsize=12.5, color=INK, x=0.015, ha="left", y=0.965)
-    figure.text(0.015, 0.925,
-                "Each network feature against the individual feature it most resembles. Eight of the "
-                "seventeen overlap at |ρ| > 0.85, so the combined\nmodel has little left to learn. Note the "
-                "two panels carry different scales: these features do hold signal, just not new signal.",
-                ha="left", va="top", fontsize=8.5, color=INK_2, linespacing=1.5)
-    save(figure, path)
+        axes[0].axvline(0.85, color=INK_2, linewidth=HAIRLINE, zorder=3)
+        axes[0].text(0.85, -0.95, "0.85", ha="center", va="bottom", fontsize=8.5, color=INK_2)
+        axes[0].tick_params(axis="y", labelsize=8)
+        for tick in axes[0].get_yticklabels():
+            tick.set_family("monospace")
+    return fig
 
 
-def save(figure, path):
-    for suffix in (".png", ".svg"):
-        figure.savefig(path.with_suffix(suffix), dpi=200)
-        print(f"Wrote {path.with_suffix(suffix).relative_to(Path.cwd())}")
-    plt.close(figure)
+FIGURES = (("part3_individual_vs_network", plot_comparison), ("part3_redundancy", plot_redundancy))
 
+parser = argparse.ArgumentParser()
+parser.add_argument("--report", type=Path, default=Path("reports/part3_combined.json"))
+parser.add_argument("--out", type=Path, default=Path("reports/figures"))
+args = parser.parse_args()
 
-config = load_config(Path("configs/pipeline.toml"))
-report = json.loads((config.root / "reports" / "part3_combined.json").read_text(encoding="utf-8"))
-figures = config.root / "reports" / "figures"
-figures.mkdir(parents=True, exist_ok=True)
-
-figure_comparison(report, figures / "part3_individual_vs_network")
-figure_redundancy(report, figures / "part3_redundancy")
+report = json.loads(args.report.read_text(encoding="utf-8"))
+for stem, plot in FIGURES:
+    for path in save_figure(plot(report), args.out, stem):
+        print(path)
