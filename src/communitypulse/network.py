@@ -147,7 +147,7 @@ def _network_features_at(
         {
             "author": mine["author"],
             "partner_degree": mine["partner"].map(partner_count).astype("float64"),
-            "partner_recent": mine["partner"].map(recent).fillna(False).astype("bool"),
+            "partner_recent": mine["partner"].map(recent).fillna(0).astype("bool"),
             "partner_replies": mine["partner"].map(replies_sent).fillna(0).astype("float64"),
         }
     ).groupby("author")

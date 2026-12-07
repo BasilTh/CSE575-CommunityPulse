@@ -107,7 +107,10 @@ The first writes `data/features/network_features.parquet`, one row per row of
 `contributor_labels.parquet`, and takes about 15 seconds. The second writes
 [reports/part3_combined.md](reports/part3_combined.md), which compares individual features, network
 features and both together using the same models and the same `communitypulse.evaluation` code as
-Part 2. It uses train and validation only; add `--test` to score the test split once, at the end.
+Part 2. It uses train and validation only; `--test` scores the test split once, at the end.
+
+**The test split has now been scored**, with the final models and no tuning afterwards, so
+`--test` should not be run again.
 
 **What it found:** the network features carry real signal on their own, at PR-AUC 0.702 against 0.445
 for predicting everyone inactive, but they add nothing on top of individual activity: combined 0.783
@@ -151,6 +154,24 @@ python scripts/validate_topics.py --labels data/topics/validation_labels_human_v
 A labels file needs `post_id` and `human_topic`. Other columns, in any order, are ignored, and a file saved from Excel as "CSV UTF-8" works. When the annotator isn't `human`, the report says it measures agreement with that annotator, not validation by hand. `--compare` adds a section on agreement between the two annotators on the questions both labelled: raw agreement, Cohen's kappa, a confusion table, and each annotator's accuracy against the keyword topics on those same questions. The sample holds Reddit post text, so check that the team is fine with sending it to an outside service before using one.
 
 Each run writes `reports/part4_validation_<name>.md`, `.json` and `reports/part4_validation_labels_<name>.csv`, which holds only `post_id`, `label` and `annotator`. Commit those files, then rerun `python scripts/analyze_topics.py` so `reports/part4_topics.md` quotes the latest agreement numbers.
+assumption is not supported on this subreddit and window.** Test agrees: 0.793 against 0.793, with a
+95% interval of −0.0010 to +0.0014, so this is not an artefact of choosing on validation. The report
+shows why: graph position is largely a restatement of how much someone commented. Part 5 should
+report this as the answer to the research question rather than as a missing result.
+
+### Figures
+
+```
+python scripts/make_part3_figures.py
+```
+
+Writes PNG and SVG into `reports/figures/`, reading `reports/part3_combined.json` rather than
+recomputing anything, so the figures cannot drift from the report:
+
+| Figure | Shows |
+|---|---|
+| `part3_individual_vs_network` | PR-AUC for individual, network and both, on validation and test, with the gain and its 95% interval |
+| `part3_redundancy` | Each network feature against the individual feature it most resembles, and against the label |
 
 ## Working together
 
