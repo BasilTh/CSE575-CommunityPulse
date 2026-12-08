@@ -120,7 +120,7 @@ def _ranges_note(quarterly: list[dict]) -> str:
     return (
         f"Across the {len(quarterly)} topic-quarters the top-10 share runs from {f(min(top10))} (`{lowest['topic']}`, "
         f"{lowest['snapshot_date']}) to {f(max(top10))}, and the null mean from {f(min(null))} to {f(max(null))}. The "
-        "minimum top-10 share and the null-mean range fall outside the draft ranges in docs/part4_plan.md (0.07–0.35 "
+        "minimum top-10 share and the null-mean range fall outside the ranges seen in early draft runs (0.07–0.35 "
         "and 0.10–0.17). These values are correct: they were recomputed independently in review. career_learning is "
         "the largest and most spread-out topic, and the null mean is low in quarters when the subreddit's top "
         "answerers wrote a smaller share overall."

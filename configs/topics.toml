@@ -1,4 +1,4 @@
-# Topic settings for Part 4. Reasons are in docs/part4_plan.md and reports/part4_topics.md.
+# Topic settings for Part 4. Reasons are in reports/part4_topics.md.
 #
 # Each topic's patterns are joined with "|" and counted in the title (plus flair text) and the body.
 # `patterns` are case-insensitive. `case_sensitive` holds the few patterns for the ambiguous

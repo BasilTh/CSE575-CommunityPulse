@@ -86,7 +86,7 @@ The raw top-10 share is high for small topics by chance alone, and the subreddit
 
 With thousands of answers per quarter the null band is narrow, so a small excess is enough to flag a quarter, and most topics have many flagged quarters. A flagged quarter says a topic has more specialists than a random slice would, not that it depends on a handful of people; read the excess for size. A negative excess means answering in that topic is more spread out than a random slice.
 
-Across the 180 topic-quarters the top-10 share runs from 0.054 (`career_learning`, 2021-10-01) to 0.255, and the null mean from 0.081 to 0.172. The minimum top-10 share and the null-mean range fall outside the draft ranges in docs/part4_plan.md (0.07–0.35 and 0.10–0.17). These values are correct: they were recomputed independently in review. career_learning is the largest and most spread-out topic, and the null mean is low in quarters when the subreddit's top answerers wrote a smaller share overall.
+Across the 180 topic-quarters the top-10 share runs from 0.054 (`career_learning`, 2021-10-01) to 0.255, and the null mean from 0.081 to 0.172. The minimum top-10 share and the null-mean range fall outside the ranges seen in early draft runs (0.07–0.35 and 0.10–0.17). These values are correct: they were recomputed independently in review. career_learning is the largest and most spread-out topic, and the null mean is low in quarters when the subreddit's top answerers wrote a smaller share overall.
 
 | Topic | Eligible quarters | Flagged | Flagged share | Mean top-10 share | Mean null top-10 | Mean null 95th pct | Excess | Relies on few |
 |---|---|---|---|---|---|---|---|---|
