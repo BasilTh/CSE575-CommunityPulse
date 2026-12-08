@@ -10,11 +10,11 @@ Predicting contributor inactivity and analyzing topic participation in programmi
 
 | Part | Scope | Contributor |
 |---|---|---|
-| 1. Data pipeline | Download, cleaning, reply linking, bot and deleted-author removal, activity labels, reproducibility checks | Basil Thomas ([@BasilTh](https://github.com/BasilTh)) |
-| 2. Baseline model and evaluation | Individual activity features, baseline models, shared evaluation code, ablations, error analysis, Part 2 figures | [@rithikg1](https://github.com/rithikg1) |
+| 1. Data pipeline | Download, cleaning, reply linking, bot and deleted-author removal, activity labels, reproducibility checks | Basil Shibu Thomas |
+| 2. Baseline model and evaluation | Individual activity features, baseline models, shared evaluation code, ablations, error analysis, Part 2 figures | Rithik Ganesan |
 | 3. Reply network and interaction features | Reply graph, network and interaction features, combined model, comparison with the baseline, Part 3 figures | Akshit Jain |
-| 4. Topic analysis | Keyword topics, validation of the topic labels, participation and concentration by topic, Part 4 figures | [@Soham-1827](https://github.com/Soham-1827) |
-| 5. Dashboard | Interactive Streamlit dashboard of all results | [@mpalliam](https://github.com/mpalliam) |
+| 4. Topic analysis | Keyword topics, validation of the topic labels, participation and concentration by topic, Part 4 figures | Soham Rajesh Choulwar |
+| 5. Dashboard | Interactive Streamlit dashboard of all results | Mathew Abraham Palliambil |
 
 The commit history shows each person's work under their own name.
 
