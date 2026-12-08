@@ -176,25 +176,6 @@ python scripts/validate_topics.py --labels data/topics/validation_labels_human_v
 
 The prompt used for the ChatGPT labels is in [docs/part4_labelling_prompt.md](docs/part4_labelling_prompt.md). The committed label files hold only post IDs and labels, never Reddit text.
 
-### Rebuild the tables from the raw data
-
-This is optional, and only needed without the shared zip. It needs about 2 GB of free disk space and about 4 GB of free memory.
-
-1. Using a torrent client such as [qBittorrent](https://www.qbittorrent.org/download), add this magnet link:
-   ```
-   magnet:?xt=urn:btih:56aa49f9653ba545f48df2e33679f014d2829c10&tr=https%3A%2F%2Facademictorrents.com%2Fannounce.php&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce
-   ```
-2. **The full torrent is 2.4 TiB, so click Select None first.** Then filter for `learnprogramming` and tick only its two files, about 854 MiB in total.
-3. Move them, still compressed, to `data/raw/learnprogramming_comments.zst` and `data/raw/learnprogramming_submissions.zst`.
-4. Build and verify:
-   ```bash
-   python -m communitypulse.pipeline
-   python scripts/verify_pipeline_outputs.py
-   git status --short reports
-   ```
-
-No output from the last command means your tables match the team's exactly, because `reports/pipeline_report.json` records row counts and content hashes. The pipeline also checks the SHA-256 hashes of the two raw files.
-
 ## Acknowledgements
 
 Developed with assistance from Claude Code.
