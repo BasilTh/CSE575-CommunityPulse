@@ -22,6 +22,15 @@ The commit history shows each person's work under their own name.
 
 All numbers come from the committed reports in [`reports/`](reports). The data is split by time into train, validation and test. Models were tuned on validation only, and the test split was scored once at the end.
 
+### Part 1: data pipeline
+
+Full report: [reports/pipeline_report.json](reports/pipeline_report.json). Definitions: [docs/decisions.md](docs/decisions.md)
+
+- Of 3.8 million comments and 564 thousand posts in the subreddit's archive, 1,507,632 comments and 188,805 posts from 2020–2023 remain after removing deleted authors and bots. They come from 270,123 contributors.
+- A contributor is **active** at a quarterly snapshot with at least 5 replies to others in the 90 days before it, and **inactive** if they post nothing in the 90 days after. That gives 52,154 labelled contributor-snapshots across 15 snapshots, 44.6% of them inactive.
+
+![From the archive to the cleaned tables](reports/figures/part1_funnel.png)
+
 ### Part 2: individual activity baseline
 
 Full report: [reports/part2_baseline.md](reports/part2_baseline.md)
@@ -138,6 +147,12 @@ Use that unzip command rather than double-clicking the file, because file manage
 ## Reproduce the results
 
 Run these from the project folder with the data in place.
+
+**Part 1: figures** (no data needed: they read the committed reports)
+
+```bash
+python scripts/make_part1_figures.py
+```
 
 **Part 2: baseline**
 
