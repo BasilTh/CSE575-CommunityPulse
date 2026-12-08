@@ -111,9 +111,9 @@ If `pip` says it can't find `pandas==3.1.1`, your Python is older than 3.11. Che
 
 ## Get the data
 
-The cleaned tables are too large for Git, and they hold Reddit usernames and comment text, so they aren't published here. They're shared privately with the course staff through a Google Drive link included with our course submission.
+The cleaned tables are too large for Git, and they hold Reddit usernames and comment text, so they aren't published here. They're shared privately with the course staff on Google Drive. Access is restricted, so sign in with the account the file was shared with, or request access from the link.
 
-1. Download `communitypulse_tables_v1.zip` (about 400 MB) from the shared Google Drive link and move it into the project folder.
+1. Download [`communitypulse_tables_v1.zip`](https://drive.google.com/file/d/1EBZpWwbodusw2H0rd24WSYPZY2hGHDma/view?usp=drive_link) (about 400 MB) and move it into the project folder.
 2. With the environment active, unzip it and check it:
    ```bash
    python -m zipfile -e communitypulse_tables_v1.zip .
